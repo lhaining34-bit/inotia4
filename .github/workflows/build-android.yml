@@ -1,0 +1,33 @@
+name: Build Inotia4 Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  export-android-apk:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.2.2
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Unzip project and build APK
+        run: |
+          unzip -o Inotia4_Godot4_Android.zip -d work
+          mkdir -p /root/.android work/Inotia4_Godot4_Android/build
+          keytool -keyalg RSA -genkeypair -alias androiddebugkey \
+            -keypass android -keystore /root/.android/debug.keystore \
+            -storepass android -dname "CN=Android Debug,O=Android,C=US" \
+            -validity 9999 -deststoretype pkcs12
+          cd work/Inotia4_Godot4_Android
+          godot -v --headless --export-debug "Android" build/Inotia4_Kiyan_Remake.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Inotia4_Kiyan_Remake_APK
+          path: work/Inotia4_Godot4_Android/build/Inotia4_Kiyan_Remake.apk
